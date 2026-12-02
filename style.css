@@ -127,21 +127,101 @@ input:focus {
     box-shadow: 0 0 0 4px rgba(217, 164, 65, 0.2);
 }
 
-#result {
-    min-height: 1.5em;
-    font-size: 1.1rem;
-    line-height: 1.5;
-    color: var(--muted);
+/* Matched name sits ABOVE the input so the keyboard never covers it */
+.suggestion {
+    min-height: 3rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-#result strong {
+.suggestion-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.6rem 1.1rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--cream);
+    background: var(--pine);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px -6px rgba(31, 92, 74, 0.7);
+    animation: pop 0.18s ease-out;
+}
+
+.suggestion-btn strong {
     font-family: "Fraunces", Georgia, serif;
     font-weight: 700;
-    color: var(--pine);
 }
 
-#result strong:last-child {
+.suggestion-btn .arrow {
+    color: var(--gold-soft);
+}
+
+.suggestion-btn:active {
+    transform: scale(0.97);
+}
+
+.suggestion-missing {
+    margin: 0;
+    font-size: 0.95rem;
     color: var(--berry);
+}
+
+input {
+    margin-bottom: 0.25rem;
+}
+
+/* Reveal card */
+.reveal {
+    animation: pop 0.25s ease-out;
+}
+
+.reveal-lead {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.receiver {
+    margin: 0 0 1.75rem;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(1.9rem, 8vw, 2.4rem);
+    line-height: 1.1;
+    color: var(--berry);
+}
+
+.reset {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@keyframes pop {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 /* Falling decorations */
@@ -201,9 +281,6 @@ input:focus {
         margin-bottom: 1.25rem;
     }
 
-    input {
-        margin-bottom: 1.25rem;
-    }
 
     .emoji {
         font-size: 1.25rem;

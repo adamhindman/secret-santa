@@ -14,7 +14,12 @@ const assignments = {
 };
 
 const nameInput = document.getElementById("nameInput");
-const resultDiv = document.getElementById("result");
+const lookup = document.getElementById("lookup");
+const suggestion = document.getElementById("suggestion");
+const reveal = document.getElementById("reveal");
+const giverFirst = document.getElementById("giverFirst");
+const receiverEl = document.getElementById("receiver");
+const resetBtn = document.getElementById("resetBtn");
 
 // Simple fuzzy matching function
 function fuzzyMatch(str, pattern) {
@@ -58,35 +63,71 @@ function fuzzyScore(str, pattern) {
   return score;
 }
 
-nameInput.addEventListener("input", function () {
-  const searchText = this.value.trim();
-
-  // Clear result if input is empty
-  if (searchText.length === 0) {
-    resultDiv.textContent = "";
-    return;
-  }
-
-  // Find matching names using fuzzy search
+// Best fuzzy match for what's been typed, or null
+function bestMatch(text) {
   const matches = Object.keys(assignments)
-    .filter((name) => fuzzyMatch(name, searchText))
-    .map((name) => ({ name, score: fuzzyScore(name, searchText) }))
+    .filter((name) => fuzzyMatch(name, text))
+    .map((name) => ({ name, score: fuzzyScore(name, text) }))
     .sort((a, b) => a.score - b.score);
+  return matches.length ? matches[0].name : null;
+}
 
-  if (matches.length > 0) {
-    const giverName = matches[0].name;
-    const receiverName = assignments[giverName];
-    // Display the message
-    resultDiv.innerHTML = `<strong>${giverName}</strong> is buying a gift for <strong>${receiverName}</strong>`;
+let currentMatch = null;
+
+// While typing, only show WHO matched (above the input). The recipient is
+// revealed only after the person confirms it's them.
+nameInput.addEventListener("input", function () {
+  const text = this.value.trim();
+  suggestion.replaceChildren();
+  currentMatch = text ? bestMatch(text) : null;
+
+  if (!text) return;
+
+  if (currentMatch) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "suggestion-btn";
+    const name = document.createElement("strong");
+    name.textContent = currentMatch;
+    const arrow = document.createElement("span");
+    arrow.className = "arrow";
+    arrow.textContent = "Reveal →";
+    btn.append("I'm ", name, arrow);
+    btn.addEventListener("click", () => showReveal(currentMatch));
+    suggestion.append(btn);
   } else {
-    // Show contact message if no match is found
-    resultDiv.textContent = "Name not found. Please contact Adam.";
+    const p = document.createElement("p");
+    p.className = "suggestion-missing";
+    p.textContent = "Name not found. Please contact Adam.";
+    suggestion.append(p);
   }
 });
 
-// "Done" on the phone keyboard closes it so the result is easy to read
+// "Go" on the phone keyboard confirms the current match
 nameInput.addEventListener("keydown", function (e) {
-  if (e.key === "Enter") this.blur();
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (currentMatch) showReveal(currentMatch);
+    else this.blur();
+  }
+});
+
+function showReveal(giver) {
+  nameInput.blur(); // close the keyboard
+  giverFirst.textContent = giver.split(" ")[0];
+  receiverEl.textContent = assignments[giver];
+  lookup.hidden = true;
+  reveal.hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+resetBtn.addEventListener("click", function () {
+  reveal.hidden = true;
+  lookup.hidden = false;
+  nameInput.value = "";
+  suggestion.replaceChildren();
+  currentMatch = null;
+  nameInput.focus();
 });
 
 // Create animated Christmas emojis
