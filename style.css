@@ -1,71 +1,153 @@
+:root {
+    --night: #0d1b2e;
+    --night-2: #16304f;
+    --pine: #1f5c4a;
+    --gold: #d9a441;
+    --gold-soft: #f3d899;
+    --cream: #fbf7ef;
+    --ink: #1c2433;
+    --muted: #5d6677;
+    --berry: #b8323a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
 body {
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    background-color: #b71c1c;
-    background-image: repeating-linear-gradient(
-        45deg,
-        #b71c1c,
-        #b71c1c 40px,
-        #1b5e20 40px,
-        #1b5e20 80px
-    );
+    min-height: 100dvh;
     margin: 0;
-    color: #333;
+    padding:
+        max(24px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    color: var(--ink);
+    background-color: var(--night);
+}
+
+/* Background on a fixed layer: background-attachment: fixed is janky/ignored on iOS */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(ellipse at 50% 120%, var(--pine) 0%, transparent 55%),
+        radial-gradient(ellipse at 15% 0%, var(--night-2) 0%, transparent 60%),
+        radial-gradient(circle at 80% 20%, rgba(217, 164, 65, 0.12) 0%, transparent 35%);
 }
 
 .container {
-    background-color: #fff;
-    padding: 2rem;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    padding: 3rem 2rem 2.25rem;
     text-align: center;
-    max-width: 400px;
-    width: 90%;
-    margin: auto 40px;
+    background: var(--cream);
+    border-radius: 20px;
+    box-shadow:
+        0 0 0 1px rgba(217, 164, 65, 0.35),
+        0 0 0 8px rgba(251, 247, 239, 0.06),
+        0 30px 60px -20px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+}
+
+/* Gift-ribbon stripe across the top of the card */
+.ribbon {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 8px;
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--berry) 0 10px,
+        var(--cream) 10px 20px
+    );
 }
 
 h1 {
-    color: #d32f2f; /* Festive red */
-    margin-top: 0;
+    margin: 0 0 0.75rem;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 7vw, 2.6rem);
+    line-height: 1.05;
+    color: var(--night);
 }
 
-p {
-    margin-bottom: 1.5rem;
-    color: #666;
+.year {
+    display: block;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--gold);
+}
+
+.lede {
+    margin: 0 0 1.75rem;
+    color: var(--muted);
+    line-height: 1.5;
 }
 
 input {
     width: 100%;
-    padding: 12px;
-    font-size: 16px;
-    border: 2px solid #ddd;
-    border-radius: 6px;
-    box-sizing: border-box; /* Ensures padding doesn't affect width */
+    min-height: 52px;
+    padding: 14px 16px;
+    font: inherit;
+    font-size: max(16px, 1.05rem); /* 16px+ stops iOS zooming in on focus */
+    text-align: center;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid #e2dccd;
+    border-radius: 12px;
     margin-bottom: 1.5rem;
-    transition: border-color 0.3s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+input::placeholder {
+    color: #a9a394;
 }
 
 input:focus {
-    border-color: #d32f2f;
     outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px rgba(217, 164, 65, 0.2);
 }
 
 #result {
-    font-size: 1.2rem;
-    min-height: 1.5em; /* Prevents layout jump */
-    color: #2e7d32; /* Festive green */
+    min-height: 1.5em;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--muted);
 }
 
-/* Christmas emoji decorations */
+#result strong {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 700;
+    color: var(--pine);
+}
+
+#result strong:last-child {
+    color: var(--berry);
+}
+
+/* Falling decorations */
 .emoji-container {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     pointer-events: none;
     z-index: 1;
     overflow: hidden;
@@ -73,81 +155,63 @@ input:focus {
 
 .emoji {
     position: absolute;
-    font-size: 2rem;
+    will-change: transform, opacity;
+    top: -60px;
+    font-size: 1.5rem;
     opacity: 0;
-    top: -100px;
-    animation: float 10s infinite ease-in-out;
+    color: var(--gold-soft);
+    filter: drop-shadow(0 0 6px rgba(243, 216, 153, 0.5));
+    animation: fall 10s infinite linear;
 }
 
-.emoji:nth-child(1) {
-    left: 10%;
-    animation-delay: 0s;
-    animation-duration: 8s;
-}
-.emoji:nth-child(2) {
-    left: 20%;
-    animation-delay: 1s;
-    animation-duration: 12s;
-}
-.emoji:nth-child(3) {
-    left: 30%;
-    animation-delay: 2s;
-    animation-duration: 9s;
-}
-.emoji:nth-child(4) {
-    left: 40%;
-    animation-delay: 0.5s;
-    animation-duration: 11s;
-}
-.emoji:nth-child(5) {
-    left: 50%;
-    animation-delay: 1.5s;
-    animation-duration: 10s;
-}
-.emoji:nth-child(6) {
-    left: 60%;
-    animation-delay: 2.5s;
-    animation-duration: 13s;
-}
-.emoji:nth-child(7) {
-    left: 70%;
-    animation-delay: 0.8s;
-    animation-duration: 9.5s;
-}
-.emoji:nth-child(8) {
-    left: 80%;
-    animation-delay: 1.8s;
-    animation-duration: 11.5s;
-}
-.emoji:nth-child(9) {
-    left: 90%;
-    animation-delay: 2.2s;
-    animation-duration: 10.5s;
-}
-.emoji:nth-child(10) {
-    left: 15%;
-    animation-delay: 3s;
-    animation-duration: 12.5s;
-}
-
-@keyframes float {
+@keyframes fall {
     0% {
-        transform: translateY(0) rotate(0deg);
+        transform: translate(0, 0) rotate(0deg);
         opacity: 0;
     }
     10% {
-        opacity: 0.8;
+        opacity: 0.85;
+    }
+    50% {
+        transform: translate(30px, 50vh) rotate(180deg);
     }
     90% {
-        opacity: 0.8;
+        opacity: 0.85;
     }
     100% {
-        transform: translateY(calc(100vh + 100px)) rotate(360deg);
+        transform: translate(-10px, calc(100vh + 60px)) rotate(360deg);
         opacity: 0;
     }
 }
 
-.container {
-    position: relative;
-    z-index: 2;
+/* Phones: sit the card in the upper part of the screen so the result
+   stays visible above the on-screen keyboard */
+@media (max-width: 600px) {
+    body {
+        align-items: flex-start;
+        padding-top: max(10vh, env(safe-area-inset-top));
+    }
+
+    .container {
+        padding: 2.5rem 1.25rem 1.75rem;
+        border-radius: 18px;
+    }
+
+    .lede {
+        margin-bottom: 1.25rem;
+    }
+
+    input {
+        margin-bottom: 1.25rem;
+    }
+
+    .emoji {
+        font-size: 1.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .emoji {
+        display: none;
+    }
 }

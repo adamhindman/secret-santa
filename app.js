@@ -1,16 +1,16 @@
 // Pre-generated Secret Santa assignments
 // This list is fixed to ensure consistency across sessions.
 const assignments = {
-  "Adam Hindman": "Kristi Radford",
-  "Kristi Radford": "Benjamin Buffington",
-  "Benjamin Buffington": "Ashlynn Hoffman",
-  "Ashlynn Hoffman": "Lanny Hindman",
-  "Lanny Hindman": "Justin Hoffman",
-  "Justin Hoffman": "Linda Hindman",
-  "Linda Hindman": "Jake Radford",
-  "Jake Radford": "Kate Buffington",
-  "Kate Buffington": "Daniel Radford",
-  "Daniel Radford": "Adam Hindman",
+  "Jake Radford": "Linda Hindman",
+  "Linda Hindman": "Kristi Radford",
+  "Kristi Radford": "Kate Buffington",
+  "Kate Buffington": "Lanny Hindman",
+  "Lanny Hindman": "Daniel Radford",
+  "Daniel Radford": "Ashlynn Hoffman",
+  "Ashlynn Hoffman": "Adam Hindman",
+  "Adam Hindman": "Justin Hoffman",
+  "Justin Hoffman": "Benjamin Buffington",
+  "Benjamin Buffington": "Jake Radford",
 };
 
 const nameInput = document.getElementById("nameInput");
@@ -84,23 +84,18 @@ nameInput.addEventListener("input", function () {
   }
 });
 
+// "Done" on the phone keyboard closes it so the result is easy to read
+nameInput.addEventListener("keydown", function (e) {
+  if (e.key === "Enter") this.blur();
+});
+
 // Create animated Christmas emojis
 const emojiContainer = document.querySelector(".emoji-container");
-const christmasEmojis = [
-  "🎅",
-  "❄️",
-  "⛄",
-  "🎄",
-  "🎁",
-  "⭐",
-  "🔔",
-  "🦌",
-  "🤶",
-  "✨",
-];
+const christmasEmojis = ["❄\uFE0E", "✦", "❅\uFE0E", "✧", "❆\uFE0E", "⋆"];
 
-// Create 10 floating emojis
-for (let i = 0; i < 10; i++) {
+// Falling snowflakes and stars (fewer on small screens to save battery)
+const flakeCount = window.matchMedia("(max-width: 600px)").matches ? 12 : 18;
+for (let i = 0; i < flakeCount; i++) {
   const emoji = document.createElement("div");
   emoji.className = "emoji";
   emoji.textContent = christmasEmojis[i % christmasEmojis.length];

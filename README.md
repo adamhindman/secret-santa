@@ -1,2 +1,2 @@
-# adams-secret-santa
+# secret-santa
 A secret santa app
